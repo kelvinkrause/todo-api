@@ -1,0 +1,52 @@
+# Todo API — estado (2026-11-26)
+
+## Decisões
+- Controllers (não Minimal API); rota atual: POST /tasks (sem prefixo /api)
+- Id = Guid gerado na entidade; datas em UTC via TimeProvider
+- SQL Server direto, sem repositório em memória
+- EF Core só lê e escreve; a estrutura da tabela vem do FluentMigrator
+- Estrutura da Infrastructure igual à do MyRecipeBook (DataAccess, Migrations, DependencyInjectionExtension)
+- ITaskRepository e IUnitOfWork ficam na Application; implementações na Infrastructure
+- Repositório e UnitOfWork Scoped; CancellationToken passado até ao EF Core
+
+## Sprint 1 — POST /tasks
+### Feito
+- [x] Id e CreatedAt no TaskItem (15 testes verdes)
+- [x] 6 projetos criados e com referências (Domain, Application, Infrastructure, Api, Communication, Tests)
+- [x] Renomeado para Tasks / TasksController
+- [x] RequestRegisterTaskJson e ResponseRegisteredTaskJson
+- [x] Esqueletos: TasksController, IRegisterTaskUseCase, RegisterTaskUseCase
+- [x] TodoDbContext com DbSet; pacote SQL Server instalado
+
+### Por fazer (por esta ordem; dotnet build entre passos)
+1. [ ] Commit do estado atual
+2. [ ] TaskItem para o EF: construtor privado e _timeProvider por omissão (15 verdes)
+3. [ ] TodoDbContext: DbSet => Set<TaskItem>() e ApplyConfigurationsFromAssembly
+4. [ ] DataAccess/Configurations/TaskItemConfiguration (chave, ValueGeneratedNever, CreatedAt)
+5. [ ] ITaskRepository e IUnitOfWork (Application)
+6. [ ] TaskRepository e UnitOfWork (Infrastructure/DataAccess)
+7. [ ] Migrations: DatabaseVersions, Version0000001 (tabela Tasks), DatabaseMigration
+8. [ ] Pacote FluentMigrator.Runner + DependencyInjectionExtension (AddInfrastructure)
+9. [ ] Connection string no appsettings.json
+10. [ ] RegisterTaskUseCase: criar TaskItem, AddAsync, CommitAsync, devolver o response
+11. [ ] TasksController: usar o caso de uso, async + CancellationToken, 201 Created
+12. [ ] Program.cs: AddInfrastructure, AddScoped do caso de uso, chamar DatabaseMigration
+13. [ ] Teste manual com Todo.Api.http (caminho feliz)
+
+## Depois do POST
+- [ ] Tratamento central de exceções (ArgumentException -> 400, InvalidOperationException -> 409)
+- [ ] Limite de tamanho do Name e Description também no domínio
+- [ ] GET /tasks/{id} com CreatedAtAction
+- [ ] Testes de integração (WebApplicationFactory)
+
+## Dúvidas abertas
+- Erro ao fazer task.Id = Guid.NewGuid() (propriedade só com get) e o código do erro
+- Se o Id viesse da base de dados, que problema teria um teste unitário do TaskItem?
+- dotnet add Domain reference Application: que erro dá e porquê?
+- Por que a Application não referencia a Infrastructure, mas a Api referencia as duas?
+- Se o caso de uso chamar AddAsync e esquecer o CommitAsync, o que devolve o POST?
+- Nome com 300 caracteres: o que acontece e em que camada devia estar a regra?
+- Por que o ASP.NET cria o CancellationToken em vez de cada método criar o seu?
+- Repositório Singleton com DbContext Scoped: o que acontece?
+- Que tabelas ficam na base depois da 1.ª migração (além da Tasks)?
+- Por que uma migração que já correu nunca se edita?

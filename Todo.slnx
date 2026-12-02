@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="TODO.txt" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Backend/">
+    <Project Path="src/Backend/Todo.Api/Todo.Api.csproj" Id="9eb6dc72-3ac7-428d-beab-5f7b28fc37a8" />
+    <Project Path="src/Backend/Todo.Application/Todo.Application.csproj" Id="458ccd5a-1bdf-4836-bc9f-06dad5bfdd29" />
+    <Project Path="src/Backend/Todo.Domain/Todo.Domain.csproj" Id="f0348403-b0c6-4833-9788-9317975cdd73" />
+    <Project Path="src/Backend/Todo.Infrastructure/Todo.Infrastructure.csproj" Id="f413b942-0cc4-49b9-b105-1f41fb58883d" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Todo.Communication/Todo.Communication.csproj" Id="df574506-1fbf-4e40-92c1-20cd195e1351" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Todo.Tests/Todo.Tests.csproj" Id="41d7e493-6dc3-41de-a677-166f8877fcdd" />
+  </Folder>
+</Solution>
