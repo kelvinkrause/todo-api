@@ -19,8 +19,8 @@
 - [x] TodoDbContext com DbSet; pacote SQL Server instalado
 
 ### Por fazer (por esta ordem; dotnet build entre passos)
-1. [ ] Commit do estado atual
-2. [ ] TaskItem para o EF: construtor privado e _timeProvider por omissão (15 verdes)
+1. [X] Commit do estado atual
+2. [X] TaskItem para o EF: construtor privado e _timeProvider por omissão (15 verdes)
 3. [ ] TodoDbContext: DbSet => Set<TaskItem>() e ApplyConfigurationsFromAssembly
 4. [ ] DataAccess/Configurations/TaskItemConfiguration (chave, ValueGeneratedNever, CreatedAt)
 5. [ ] ITaskRepository e IUnitOfWork (Application)

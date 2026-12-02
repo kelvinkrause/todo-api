@@ -4,7 +4,7 @@
     {
         private string _name = string.Empty;
         private string _description = string.Empty;
-        private readonly TimeProvider _timeProvider;
+        private readonly TimeProvider _timeProvider = TimeProvider.System;
         public Guid Id { get; }
         public string Name
         {
@@ -30,6 +30,7 @@
         public DateTime CreatedAt { get; }
         public DateTime? CompletedAt { get; private set; }
 
+        private TaskItem() { }
         public TaskItem(
             string name,
             string description = "",
