@@ -21,9 +21,9 @@
 ### Por fazer (por esta ordem; dotnet build entre passos)
 1. [X] Commit do estado atual
 2. [X] TaskItem para o EF: construtor privado e _timeProvider por omissão (15 verdes)
-3. [ ] TodoDbContext: DbSet => Set<TaskItem>() e ApplyConfigurationsFromAssembly
-4. [ ] DataAccess/Configurations/TaskItemConfiguration (chave, ValueGeneratedNever, CreatedAt)
-5. [ ] ITaskRepository e IUnitOfWork (Application)
+3. [X] TodoDbContext: DbSet => Set<TaskItem>() e ApplyConfigurationsFromAssembly
+4. [X] DataAccess/Configurations/TaskItemConfiguration (chave, ValueGeneratedNever, CreatedAt)
+5. [X] ITaskRepository e IUnitOfWork (Domain)
 6. [ ] TaskRepository e UnitOfWork (Infrastructure/DataAccess)
 7. [ ] Migrations: DatabaseVersions, Version0000001 (tabela Tasks), DatabaseMigration
 8. [ ] Pacote FluentMigrator.Runner + DependencyInjectionExtension (AddInfrastructure)
