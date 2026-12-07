@@ -1,6 +1,6 @@
-﻿namespace Todo.Domain.Repositories
+﻿namespace Todo.Application.Repositories
 {
-    internal interface IUnitOfWork
+    public interface IUnitOfWork
     {
         Task CommitAsync(CancellationToken cancellationToken = default);
     }
