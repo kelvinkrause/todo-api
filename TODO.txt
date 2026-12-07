@@ -24,7 +24,7 @@
 3. [X] TodoDbContext: DbSet => Set<TaskItem>() e ApplyConfigurationsFromAssembly
 4. [X] DataAccess/Configurations/TaskItemConfiguration (chave, ValueGeneratedNever, CreatedAt)
 5. [X] ITaskRepository e IUnitOfWork (Domain)
-6. [ ] TaskRepository e UnitOfWork (Infrastructure/DataAccess)
+6. [X] TaskRepository e UnitOfWork (Infrastructure/DataAccess)
 7. [ ] Migrations: DatabaseVersions, Version0000001 (tabela Tasks), DatabaseMigration
 8. [ ] Pacote FluentMigrator.Runner + DependencyInjectionExtension (AddInfrastructure)
 9. [ ] Connection string no appsettings.json
