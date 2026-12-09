@@ -25,17 +25,17 @@
 4. [X] DataAccess/Configurations/TaskItemConfiguration (chave, ValueGeneratedNever, CreatedAt)
 5. [X] ITaskRepository e IUnitOfWork (Domain)
 6. [X] TaskRepository e UnitOfWork (Infrastructure/DataAccess)
-7. [ ] Migrations: DatabaseVersions, Version0000001 (tabela Tasks), DatabaseMigration
-8. [ ] Pacote FluentMigrator.Runner + DependencyInjectionExtension (AddInfrastructure)
-9. [ ] Connection string no appsettings.json
+7. [X] Migrations: DatabaseVersions, Version0000001 (tabela Tasks), DatabaseMigration
+8. [X] Pacote FluentMigrator.Runner + DependencyInjectionExtension (AddInfrastructure)
+9. [X] Connection string no appsettings.json
 10. [ ] RegisterTaskUseCase: criar TaskItem, AddAsync, CommitAsync, devolver o response
 11. [ ] TasksController: usar o caso de uso, async + CancellationToken, 201 Created
-12. [ ] Program.cs: AddInfrastructure, AddScoped do caso de uso, chamar DatabaseMigration
+12. [X] Program.cs: AddInfrastructure, AddScoped do caso de uso, chamar DatabaseMigration
 13. [ ] Teste manual com Todo.Api.http (caminho feliz)
 
 ## Depois do POST
 - [ ] Tratamento central de exceções (ArgumentException -> 400, InvalidOperationException -> 409)
-- [ ] Limite de tamanho do Name e Description também no domínio
+- [ ] Limite de tamanho do Title e Description também no domínio
 - [ ] GET /tasks/{id} com CreatedAtAction
 - [ ] Testes de integração (WebApplicationFactory)
 
