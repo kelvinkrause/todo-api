@@ -95,9 +95,9 @@ namespace Todo.Tests
         [InlineData("")]
         [InlineData("   ")]
         [InlineData(null)]
-        public void Constructor_InvalidName_ThrowsArgumentException(string? name)
+        public void Constructor_InvalidTitle_ThrowsArgumentException(string? title)
         {
-            Assert.Throws<ArgumentException>(() => new TaskItem(name!));
+            Assert.Throws<ArgumentException>(() => new TaskItem(title!));
         }
 
         [Fact]
@@ -109,13 +109,13 @@ namespace Todo.Tests
         }
 
         [Fact]
-        public void Name_SetToBlankAfterCreation_ThrowsAndKeepsPreviousName()
+        public void Title_SetToBlankAfterCreation_ThrowsAndKeepsPreviousTitle()
         {
             var task = new TaskItem("Estudar");
 
-            Assert.Throws<ArgumentException>(() => task.Name = "   ");
+            Assert.Throws<ArgumentException>(() => task.Title = "   ");
 
-            Assert.Equal("Estudar", task.Name);
+            Assert.Equal("Estudar", task.Title);
         }
 
         [Fact]

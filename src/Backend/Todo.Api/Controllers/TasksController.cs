@@ -17,7 +17,7 @@ namespace Todo.Api.Controllers
             var response = new ResponseRegisteredTaskJson
             {
                 Id = Guid.NewGuid(),
-                Name = request.Name,
+                Title = request.Title,
                 Description = request.Description,
                 IsCompleted = false,
                 CreatedAt = DateTime.UtcNow,

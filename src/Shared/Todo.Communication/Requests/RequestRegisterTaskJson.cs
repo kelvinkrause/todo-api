@@ -6,7 +6,7 @@ namespace Todo.Communication.Requests
 {
     public class RequestRegisterTaskJson
     {
-        public string Name { get; set; }
+        public string Title { get; set; }
         public string Description { get; set; }
     }
 }
