@@ -37,9 +37,9 @@ namespace Todo.Infrastructure.Migrations
 
             parameter.Add("database", databaseName);
 
-            var result = connection.Query("SELECT COUNT(*) FROM SYS.DATABASES WHERE NAME = @database", parameter);
+            var result = connection.ExecuteScalar<int>("SELECT COUNT(*) FROM SYS.DATABASES WHERE NAME = @database", parameter);
 
-            if (!result.Any())
+            if (result == 0)
             {
                 connection.Execute($"CREATE DATABASE [{databaseName}]");
             }
