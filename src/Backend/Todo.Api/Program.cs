@@ -1,3 +1,4 @@
+using Todo.Application;
 using Todo.Infrastructure;
 using Todo.Infrastructure.Migrations;
 
@@ -6,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();
 
 var app = builder.Build();
 

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Todo.Application.UseCase.Tasks.Register;
 using Todo.Communication.Requests;
 using Todo.Communication.Responses;
 
@@ -9,20 +10,14 @@ namespace Todo.Api.Controllers
     public class TasksController : ControllerBase
     {
         [HttpPost]
-        [ProducesResponseType(typeof(ResponseRegisteredTaskJson), StatusCodes.Status200OK)]
-        public IActionResult Register(
-            RequestRegisterTaskJson request)
+        [ProducesResponseType(typeof(ResponseRegisteredTaskJson), StatusCodes.Status201Created)]
+        public async Task<IActionResult> Register(
+            [FromBody] RequestRegisterTaskJson request,
+            [FromServices] IRegisterTaskUseCase useCase,
+            CancellationToken cancellationToken)
         {
 
-            var response = new ResponseRegisteredTaskJson
-            {
-                Id = Guid.NewGuid(),
-                Title = request.Title,
-                Description = request.Description,
-                IsCompleted = false,
-                CreatedAt = DateTime.UtcNow,
-                CompletedAt = null
-            };
+            var response = await useCase.Execute(request, cancellationToken);
 
             return Created(string.Empty, response);
 
