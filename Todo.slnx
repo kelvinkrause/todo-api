@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/Todo.Communication/Todo.Communication.csproj" Id="df574506-1fbf-4e40-92c1-20cd195e1351" />
+    <Project Path="src/Shared/Todo.Exceptions/Todo.Exceptions.csproj" Id="9e0d38fb-f6eb-4a55-bdda-3f359f8d7bf4" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Todo.Tests/Todo.Tests.csproj" Id="41d7e493-6dc3-41de-a677-166f8877fcdd" />
