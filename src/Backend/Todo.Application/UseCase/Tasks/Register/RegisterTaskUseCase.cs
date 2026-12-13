@@ -3,6 +3,7 @@ using Todo.Application.Repositories.Tasks;
 using Todo.Communication.Requests;
 using Todo.Communication.Responses;
 using Todo.Domain.Entities;
+using Todo.Exceptions.ExceptionBase;
 
 namespace Todo.Application.UseCase.Tasks.Register
 {
@@ -47,7 +48,9 @@ namespace Todo.Application.UseCase.Tasks.Register
             var validationResult = await _validator.ValidateAsync(request, cancellationToken);
             if (!validationResult.IsValid)
             {
-                throw new ArgumentException();
+                var errorMessages = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+
+                throw new ErrorOnValidationException(errorMessages);
             }
         }
     }

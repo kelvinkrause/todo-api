@@ -14,6 +14,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\Todo.Communication\Todo.Communication.csproj" />
+    <ProjectReference Include="..\..\Shared\Todo.Exceptions\Todo.Exceptions.csproj" />
+    <ProjectReference Include="..\..\Shared\Todo.Exception\Todo.Exceptions.csproj" />
     <ProjectReference Include="..\Todo.Domain\Todo.Domain.csproj" />
   </ItemGroup>
 
