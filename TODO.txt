@@ -1,52 +1,58 @@
-# Todo API — estado (2026-11-26)
+# Todo API — estado (2026-12-11)
 
 ## Decisões
-- Controllers (não Minimal API); rota atual: POST /tasks (sem prefixo /api)
+- Controllers; rota POST /tasks
 - Id = Guid gerado na entidade; datas em UTC via TimeProvider
-- SQL Server direto, sem repositório em memória
-- EF Core só lê e escreve; a estrutura da tabela vem do FluentMigrator
-- Estrutura da Infrastructure igual à do MyRecipeBook (DataAccess, Migrations, DependencyInjectionExtension)
-- ITaskRepository e IUnitOfWork ficam na Application; implementações na Infrastructure
-- Repositório e UnitOfWork Scoped; CancellationToken passado até ao EF Core
+- SQL Server em Docker; connection string nos user secrets (nunca no repositório)
+- FluentMigrator define a estrutura da tabela; EF Core só lê e escreve
+- Contratos de persistência na Application: ITaskWriteOnlyRepository e IUnitOfWork
+  (mais tarde: ReadOnly para consultas e UpdateOnly para alterações)
+- Repositórios, UnitOfWork e casos de uso Scoped; CancellationToken até ao EF Core
+- Validação em duas camadas: FluentValidation na Application (mensagens para o cliente)
+  e invariantes na entidade TaskItem
+- Exceções próprias em Todo.Exceptions, herdam de TodoException; o handler da API
+  traduz para HTTP (a Application não conhece HTTP)
+- Git: Conventional Commits; uma branch por entrega; cada commit compila;
+  nunca commitar credenciais
 
-## Sprint 1 — POST /tasks
+## Sprint 1 — POST /tasks (quase fechado)
 ### Feito
-- [x] Id e CreatedAt no TaskItem (15 testes verdes)
-- [x] 6 projetos criados e com referências (Domain, Application, Infrastructure, Api, Communication, Tests)
-- [x] Renomeado para Tasks / TasksController
-- [x] RequestRegisterTaskJson e ResponseRegisteredTaskJson
-- [x] Esqueletos: TasksController, IRegisterTaskUseCase, RegisterTaskUseCase
-- [x] TodoDbContext com DbSet; pacote SQL Server instalado
+- [x] TaskItem: Id, CreatedAt, Title, Complete/Reopen (testes verdes)
+- [x] Projetos e referências (Domain, Application, Infrastructure, Api, Communication, Tests)
+- [x] TodoDbContext, TaskItemConfiguration, TaskRepository, UnitOfWork
+- [x] FluentMigrator: Version0000001 (tabela Tasks), criação da base no arranque
+- [x] DependencyInjectionExtension (Infrastructure e Application)
+- [x] RegisterTaskValidator + RegisterTaskUseCase
+- [x] TasksController: POST /tasks a gravar na base (teste manual com .http)
 
-### Por fazer (por esta ordem; dotnet build entre passos)
-1. [X] Commit do estado atual
-2. [X] TaskItem para o EF: construtor privado e _timeProvider por omissão (15 verdes)
-3. [X] TodoDbContext: DbSet => Set<TaskItem>() e ApplyConfigurationsFromAssembly
-4. [X] DataAccess/Configurations/TaskItemConfiguration (chave, ValueGeneratedNever, CreatedAt)
-5. [X] ITaskRepository e IUnitOfWork (Domain)
-6. [X] TaskRepository e UnitOfWork (Infrastructure/DataAccess)
-7. [X] Migrations: DatabaseVersions, Version0000001 (tabela Tasks), DatabaseMigration
-8. [X] Pacote FluentMigrator.Runner + DependencyInjectionExtension (AddInfrastructure)
-9. [X] Connection string no appsettings.json
-10. [ ] RegisterTaskUseCase: criar TaskItem, AddAsync, CommitAsync, devolver o response
-11. [ ] TasksController: usar o caso de uso, async + CancellationToken, 201 Created
-12. [X] Program.cs: AddInfrastructure, AddScoped do caso de uso, chamar DatabaseMigration
-13. [ ] Teste manual com Todo.Api.http (caminho feliz)
+### Em curso (branch feature/register-task)
+- [X] Todo.Exceptions: TodoException e ErrorOnValidationException
+- [X] Caso de uso lança ErrorOnValidationException com a lista de mensagens
+- [X] Exception handler: validação -> 400 (ResponseErrorJson), domínio -> 400/409,
+      resto -> 500 sem detalhes internos
+- [X] Teste manual: título vazio devolve 400 com a lista de erros
+- [X] Merge para a develop
 
-## Depois do POST
-- [ ] Tratamento central de exceções (ArgumentException -> 400, InvalidOperationException -> 409)
-- [ ] Limite de tamanho do Title e Description também no domínio
-- [ ] GET /tasks/{id} com CreatedAtAction
-- [ ] Testes de integração (WebApplicationFactory)
+## Sprint 2 — Gerir tarefas (uma branch por endpoint)
+1. [ ] GET /tasks/{id} com CreatedAtAction (corrige o Location vazio do POST)
+       -> ITaskReadOnlyRepository (consultas sem tracking)
+2. [ ] POST /tasks/{id}/complete e /reopen (usam os métodos do domínio)
+       -> ITaskUpdateOnlyRepository (carregar com tracking e gravar); 404 e 409
+3. [ ] PUT /tasks/{id} (alterar título e descrição)
+4. [ ] GET /tasks com filtro (pendentes / concluídas): CompletedAt IS NULL / NOT NULL
+5. [ ] DELETE /tasks/{id}
 
-## Dúvidas abertas
-- Erro ao fazer task.Id = Guid.NewGuid() (propriedade só com get) e o código do erro
-- Se o Id viesse da base de dados, que problema teria um teste unitário do TaskItem?
-- dotnet add Domain reference Application: que erro dá e porquê?
-- Por que a Application não referencia a Infrastructure, mas a Api referencia as duas?
-- Se o caso de uso chamar AddAsync e esquecer o CommitAsync, o que devolve o POST?
-- Nome com 300 caracteres: o que acontece e em que camada devia estar a regra?
-- Por que o ASP.NET cria o CancellationToken em vez de cada método criar o seu?
-- Repositório Singleton com DbContext Scoped: o que acontece?
-- Que tabelas ficam na base depois da 1.ª migração (além da Tasks)?
-- Por que uma migração que já correu nunca se edita?
+## Entregas transversais (cada uma na sua branch)
+- [ ] ResourceMessage: .resx com as mensagens da aplicação (validadores e exceções)
+- [ ] Mapper: AutoMapper (licença Community) ou Mapperly, só quando houver mais DTOs
+
+## Qualidade
+- [ ] Testes do RegisterTaskValidator (título vazio, espaços, descrição acima do limite)
+- [ ] Testes do caso de uso com repositório falso (injetar TimeProvider para fixar a hora)
+- [ ] Testes de integração da API (WebApplicationFactory)
+
+## Mais tarde
+- [ ] Paginação e ordenação em GET /tasks
+- [ ] Autenticação (JWT) e tarefas por utilizador
+- [ ] Dockerfile da API + docker-compose com o SQL Server
+- [ ] Pipeline no GitHub Actions: build e testes em cada push
