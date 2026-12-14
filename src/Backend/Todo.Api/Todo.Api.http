@@ -1,0 +1,36 @@
+﻿@host = https://localhost:7195
+
+### Válido: esperado 201
+POST {{host}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Estudar .NET",
+  "description": "Rever injeção de dependência"
+}
+
+### Título vazio: esperado 400
+POST {{host}}/tasks
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "sem título"
+}
+
+### Título só com espaços: esperado 400
+POST {{host}}/tasks
+Content-Type: application/json
+
+{
+  "title": "   ",
+  "description": "só espaços"
+}
+
+### Corpo sem título: esperado 400
+POST {{host}}/tasks
+Content-Type: application/json
+
+{
+  "description": "sem a propriedade title"
+}

@@ -5,6 +5,6 @@ namespace Todo.Application.UseCase.Tasks.Register
 {
     public interface IRegisterTaskUseCase
     {
-        Task<ResponseRegisteredTaskJson> Execute(RequestRegisterTaskJson request);
+        Task<ResponseRegisteredTaskJson> Execute(RequestRegisterTaskJson request, CancellationToken cancellationToken = default);
     }
 }
