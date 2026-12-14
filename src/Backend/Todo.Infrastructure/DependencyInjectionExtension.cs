@@ -18,6 +18,7 @@ namespace Todo.Infrastructure
             public void AddInfrastructure(IConfiguration configuration)
             {
                 services.AddScoped<ITaskWriteOnlyRepository, TaskRepository>();
+                services.AddScoped<ITaskReadOnlyRepository, TaskRepository>();
                 services.AddScoped<IUnitOfWork, UnitOfWork>();
 
                 services.AddDbContext<TodoDbContext>(options =>
