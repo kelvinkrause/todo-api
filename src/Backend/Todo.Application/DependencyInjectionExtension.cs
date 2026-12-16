@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Todo.Application.UseCase.Tasks.GetById;
 using Todo.Application.UseCase.Tasks.Register;
 
 namespace Todo.Application
@@ -10,6 +11,7 @@ namespace Todo.Application
             public void AddApplication()
             {
                 services.AddScoped<IRegisterTaskUseCase, RegisterTaskUseCase>();
+                services.AddScoped<IGetTaskByIdUseCase, GetTaskByIdUseCase>();
                 services.AddScoped<RegisterTaskValidator>();
             }
         }
