@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Todo.Application.Repositories.Tasks;
 using Todo.Domain.Entities;
+using Todo.Domain.Repositories.Tasks;
 
 namespace Todo.Infrastructure.DataAccess.Repositories
 {

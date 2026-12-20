@@ -1,5 +1,5 @@
-﻿using Todo.Application.Repositories.Tasks;
-using Todo.Communication.Responses;
+﻿using Todo.Communication.Responses;
+using Todo.Domain.Repositories.Tasks;
 using Todo.Exceptions.ExceptionBase;
 
 namespace Todo.Application.UseCase.Tasks.GetById

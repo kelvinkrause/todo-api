@@ -1,6 +1,6 @@
 ﻿using Todo.Domain.Entities;
 
-namespace Todo.Application.Repositories.Tasks
+namespace Todo.Domain.Repositories.Tasks
 {
     public interface ITaskReadOnlyRepository
     {

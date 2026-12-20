@@ -1,4 +1,4 @@
-﻿using Todo.Application.Repositories;
+﻿using Todo.Domain.Repositories;
 
 namespace Todo.Infrastructure.DataAccess
 {

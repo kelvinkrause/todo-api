@@ -3,11 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
-using Todo.Application.Repositories;
-using Todo.Application.Repositories.Tasks;
+using Todo.Domain.Repositories;
+using Todo.Domain.Repositories.Tasks;
 using Todo.Infrastructure.DataAccess;
 using Todo.Infrastructure.DataAccess.Repositories;
-using Todo.Infrastructure.Migrations;
 
 namespace Todo.Infrastructure
 {
