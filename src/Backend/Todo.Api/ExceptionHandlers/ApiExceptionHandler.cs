@@ -10,17 +10,22 @@ namespace Todo.Api.ExceptionHandlers
         public ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) => _logger = logger;
         public async ValueTask<bool> TryHandleAsync(
             HttpContext httpContext, 
-            System.Exception exception, 
+            Exception exception, 
             CancellationToken cancellationToken)
         {
             var (statusCode, response) = exception switch
             {
-                ErrorOnValidationException validationException => (
+                ErrorOnValidationException validation => (
                 StatusCodes.Status400BadRequest, 
-                new ResponseErrorJson { Errors = validationException.GetErrorMessages().ToList() }),
+                validation.GetErrorMessages().ToList()),
+
+                NotFoundException notFound => (
+                StatusCodes.Status404NotFound,
+                notFound.GetErrorMessages().ToList()),
+
                 _ => (
                 StatusCodes.Status500InternalServerError,
-                new ResponseErrorJson { Errors = ["An unexpected error occurred."] })
+                new List<string> { "An unexpected error occurred." })
             };
 
             if (statusCode == StatusCodes.Status500InternalServerError)
@@ -29,7 +34,7 @@ namespace Todo.Api.ExceptionHandlers
             }
 
             httpContext.Response.StatusCode = statusCode;
-            await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
+            await httpContext.Response.WriteAsJsonAsync(new ResponseErrorJson { Errors = response }, cancellationToken);
 
             return true;
         }

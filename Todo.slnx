@@ -1,6 +1,12 @@
 <Solution>
-  <Folder Name="/Solution Items/">
-    <File Path="TODO.txt" />
+  <Folder Name="/docs/">
+    <File Path="README.md" />
+    <File Path="docs/decisions.md" />
+    <File Path="docs/backlog.md" />
+  </Folder>
+  <Folder Name="/docs/sprints/">
+    <File Path="docs/sprints/sprint-01.md" />
+    <File Path="docs/sprints/sprint-02.md" />
   </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/Backend/">

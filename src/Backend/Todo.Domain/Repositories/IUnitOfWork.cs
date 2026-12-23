@@ -1,4 +1,4 @@
-﻿namespace Todo.Application.Repositories
+﻿namespace Todo.Domain.Repositories
 {
     public interface IUnitOfWork
     {

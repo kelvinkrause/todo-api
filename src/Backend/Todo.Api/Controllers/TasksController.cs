@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Todo.Application.UseCase.Tasks.GetById;
 using Todo.Application.UseCase.Tasks.Register;
 using Todo.Communication.Requests;
 using Todo.Communication.Responses;
@@ -11,6 +12,7 @@ namespace Todo.Api.Controllers
     {
         [HttpPost]
         [ProducesResponseType(typeof(ResponseRegisteredTaskJson), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> Register(
             [FromBody] RequestRegisterTaskJson request,
             [FromServices] IRegisterTaskUseCase useCase,
@@ -19,8 +21,21 @@ namespace Todo.Api.Controllers
 
             var response = await useCase.Execute(request, cancellationToken);
 
-            return Created(string.Empty, response);
+            return CreatedAtAction(nameof(GetTaskById), new { id = response.Id }, response);
 
+        }
+
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(ResponseTaskJson), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetTaskById(
+            [FromRoute] Guid id,
+            [FromServices] IGetTaskByIdUseCase useCase,
+            CancellationToken cancellationToken)
+        {
+            var response = await useCase.Execute(id, cancellationToken);
+
+            return Ok(response);
         }
     }
 }

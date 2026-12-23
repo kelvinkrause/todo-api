@@ -1,8 +1,8 @@
-﻿using Todo.Application.Repositories;
-using Todo.Application.Repositories.Tasks;
-using Todo.Communication.Requests;
+﻿using Todo.Communication.Requests;
 using Todo.Communication.Responses;
 using Todo.Domain.Entities;
+using Todo.Domain.Repositories;
+using Todo.Domain.Repositories.Tasks;
 using Todo.Exceptions.ExceptionBase;
 
 namespace Todo.Application.UseCase.Tasks.Register
