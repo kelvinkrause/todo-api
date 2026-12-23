@@ -1,6 +1,12 @@
 ﻿@host = https://localhost:7195
+@nonExistingId = 00000000-0000-0000-0000-000000000001
 
-### Válido: esperado 201
+# =====================================================================
+# POST /tasks  (Sprint 1)
+# =====================================================================
+
+### Criar tarefa válida: esperado 201 com Location
+# @name createTask
 POST {{host}}/tasks
 Content-Type: application/json
 
@@ -34,3 +40,17 @@ Content-Type: application/json
 {
   "description": "sem a propriedade title"
 }
+
+# =====================================================================
+# GET /tasks/{id}  (UC1)
+# Enviar primeiro o POST "Criar tarefa válida", que fornece o id.
+# =====================================================================
+
+### UC1-1: obter a tarefa criada: esperado 200, campos iguais aos do POST
+GET {{host}}/tasks/{{createTask.response.body.$.id}}
+
+### UC1-2: Guid que não existe: esperado 404 com uma mensagem em errors
+GET {{host}}/tasks/{{nonExistingId}}
+
+### UC1-3: valor que não é Guid: esperado 404 sem corpo
+GET {{host}}/tasks/abc
