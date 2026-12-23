@@ -80,8 +80,8 @@ Se o repositório devolver `null`, o caso de uso lança `NotFoundException`.
 | Exceptions | `NotFoundException` | feito |
 | Infrastructure | `TaskRepository.GetByIdAsync` (`AsNoTracking`) | feito |
 | Api | caso `404` no handler | feito |
-| Api | `GET {id:guid}` no controller | por fazer |
-| Api | `CreatedAtAction` no `POST` (corrige o `Location` vazio) | por fazer |
+| Api | `GET {id:guid}` no controller | feito |
+| Api | `CreatedAtAction` no `POST` (corrige o `Location` vazio) | feito |
 
 ### Fora de âmbito
 
@@ -94,10 +94,19 @@ Autenticação, cache e tarefas apagadas.
 
 ### Para fechar
 
-- [ ] Controller `GET {id:guid}` com `ProducesResponseType` 200 e 404
-- [ ] `POST` passa a devolver `CreatedAtAction`
-- [ ] `.http`: id existente (200), id inexistente (404), `abc` (404), `POST` e ver o `Location`
-- [ ] Pull request e merge
+- [X] Controller `GET {id:guid}` com `ProducesResponseType` 200 e 404
+- [X] `POST` passa a devolver `CreatedAtAction`
+- [X] `.http`: id existente (200), id inexistente (404), `abc` (404), `POST` e ver o `Location`
+- [X] Pull request e merge
+
+## Lições
+
+- O `CreatedAtAction` aponta para o **nome de um método da mesma classe**. Um nome errado compila, e só falha em execução com "No route matches the supplied values", **depois** de a tarefa já ter sido gravada.
+- `{id:guid}` faz o roteamento rejeitar valores que não são Guid: o `404` sem corpo nem chega ao caso de uso.
+- Um `404` **sem** `errors` no corpo quer dizer que o pedido não chegou ao caso de uso. Um `404` **com** `errors` quer dizer que chegou e a tarefa não existe.
+- `?? throw new NotFoundException(...)` transforma "não encontrado" em `404`. Sem ele, o `null` rebentava com `NullReferenceException` e o cliente via um `500`.
+- Um objeto carregado com `AsNoTracking()` não é vigiado pelo EF: alterá-lo e chamar `CommitAsync` não grava nada, e não dá erro.
+- No `.http`, `# @name` dá um nome a um pedido, para ler a resposta dele noutro (`{{nome.response.body.$.id}}`).
 
 ---
 

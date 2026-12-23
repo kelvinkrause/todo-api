@@ -60,8 +60,8 @@ dotnet test
 | Método | Rota | Descrição | Estado |
 |---|---|---|---|
 | POST | `/tasks` | Criar tarefa | feito |
-| GET | `/tasks/{id}` | Obter tarefa | em curso |
-| POST | `/tasks/{id}/complete` | Concluir tarefa | por fazer |
+| GET | `/tasks/{id}` | Obter tarefa | feito |
+| POST | `/tasks/{id}/complete` | Concluir tarefa | em curso |
 | POST | `/tasks/{id}/reopen` | Reabrir tarefa | por fazer |
 | PUT | `/tasks/{id}` | Alterar título e descrição | por fazer |
 | GET | `/tasks` | Listar tarefas (filtro `completed`) | por fazer |
