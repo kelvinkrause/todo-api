@@ -110,20 +110,117 @@ Autenticação, cache e tarefas apagadas.
 
 ---
 
-## UC2 — Concluir e reabrir
+## UC2 — Concluir e reabrir tarefa
 
-**Resposta:** `204` · `404` · `409` (já concluída / não está concluída)
+**Objetivo:** marcar uma tarefa como concluída (`complete`) ou voltar a pendente (`reopen`), mantendo a
+invariante de que `IsCompleted` é verdadeira se e só se `CompletedAt` tem valor.
 
-> Antes de começar: escrever a especificação completa, no formato do UC1.
+**Endpoints:** `POST /tasks/{id}/complete` e `POST /tasks/{id}/reopen`, com o `id` na rota (Guid) e sem corpo.
 
-- [ ] `ITaskUpdateOnlyRepository.GetByIdAsync` no Domain: carrega **com tracking** (sem `AsNoTracking`)
-- [ ] Implementar no `TaskRepository` e registar
-- [ ] `ConflictException` e caso `409` no handler
-- [ ] `ICompleteTaskUseCase`: carregar (`404`) → `task.Complete()` → `CommitAsync` (traduzir a `InvalidOperationException` do domínio para `ConflictException`)
-- [ ] `IReopenTaskUseCase`: o mesmo fluxo com `task.Reopen()`
-- [ ] Controller com `ProducesResponseType` 204, 404 e 409
-- [ ] `.http`: complete (204), complete de novo (409), reopen (204), reopen de novo (409), id inexistente (404)
-- [ ] Na base: `CompletedAt` preenchido e depois `NULL` (se ficar sempre `NULL`, o repositório carregou sem tracking)
+**Branches:** `feature/complete-task` (cria as peças partilhadas) e depois `feature/reopen-task`
+(reutiliza-as; é a que se faz sem ajuda).
+
+### Respostas
+
+| Código | Quando | Corpo |
+|---|---|---|
+| `204` | operação feita | sem corpo |
+| `404` | Guid válido que não existe na base | `{ "errors": ["Task with id '...' was not found."] }` |
+| `404` | valor da rota que não é Guid (`/tasks/abc/complete`) | sem corpo (o roteamento rejeita) |
+| `409` | `complete` numa tarefa já concluída | `{ "errors": ["Task is already completed."] }` |
+| `409` | `reopen` numa tarefa que não está concluída | `{ "errors": ["Task is not completed."] }` |
+| `500` | erro inesperado | `{ "errors": ["An unexpected error occurred."] }` |
+
+### Regras
+
+- `complete` só é possível numa tarefa pendente; `reopen` só numa concluída. Repetir a operação **não** é
+  idempotente: devolve `409`.
+- O instante de conclusão vem do `TimeProvider` da entidade, em UTC. O caso de uso nunca decide a hora.
+- `Title`, `Description` e `CreatedAt` não mudam.
+- Quando a operação falha por conflito, **nada é alterado**: o `CompletedAt` original mantém-se.
+- As regras do estado vivem na entidade (`Complete()` e `Reopen()` já existem e têm testes). O caso de uso
+  limita-se a carregar, chamar a entidade e gravar.
+- A `InvalidOperationException` da entidade é traduzida para `ConflictException` **no caso de uso**, à
+  volta da chamada à entidade. Nunca se mapeia globalmente no handler (ver D05).
+
+### Fluxo (`complete`)
+
+Controller → `ICompleteTaskUseCase` → `ITaskUpdateOnlyRepository.GetByIdAsync` (**com tracking**)
+→ se `null`, `NotFoundException` (`404`) → `task.Complete()` → se lançar `InvalidOperationException`,
+`ConflictException` (`409`) → `IUnitOfWork.CommitAsync` → `204`.
+
+O fluxo do `reopen` é o mesmo, com `task.Reopen()`.
+
+### Critérios de aceitação
+
+1. **Dado** uma tarefa pendente, **quando** faço `complete`, **então** recebo `204`, e um `GET` seguinte
+   devolve `isCompleted: true` e `completedAt` preenchido. (Fecha o critério 4 do UC1.)
+2. **Dado** uma tarefa já concluída, **quando** faço `complete`, **então** recebo `409`, e o `completedAt`
+   continua igual ao da primeira conclusão.
+3. **Dado** uma tarefa concluída, **quando** faço `reopen`, **então** recebo `204`, e um `GET` seguinte
+   devolve `isCompleted: false` e `completedAt: null`.
+4. **Dado** uma tarefa pendente, **quando** faço `reopen`, **então** recebo `409`.
+5. **Dado** um Guid que não existe, **quando** faço `complete` ou `reopen`, **então** recebo `404` com uma
+   mensagem em `errors`.
+6. **Dado** `abc` no lugar do id, **então** recebo `404` sem corpo.
+7. **Na tabela `Tasks`**, o `CompletedAt` fica realmente preenchido depois do `complete` e `NULL` depois do
+   `reopen`. (Se ficar sempre `NULL` com um `204` na resposta, a tarefa foi carregada sem tracking.)
+
+### Testes
+
+- `.http` (escrever **antes** do código): critérios 1 a 6, e a confirmação do 7 na base de dados.
+- Unidade (`CompleteTaskUseCase` com um repositório falso): repositório devolve `null` → `NotFoundException`;
+  devolve uma tarefa já concluída → `ConflictException`; devolve uma pendente → fica concluída e o
+  `CommitAsync` é chamado.
+- Integração (mais tarde): critérios 1 a 6 a atravessar a API inteira.
+
+### Peças
+
+| Camada | Peça | Estado |
+|---|---|---|
+| Domain | `ITaskUpdateOnlyRepository` com `GetByIdAsync` (com tracking) | por fazer |
+| Exceptions | `ConflictException` | por fazer |
+| Infrastructure | `TaskRepository` passa a implementar `ITaskUpdateOnlyRepository` e o registo | por fazer |
+| Api | caso `409` no `ApiExceptionHandler` | por fazer |
+| Application | `ICompleteTaskUseCase`, `CompleteTaskUseCase` e registo | por fazer |
+| Api | `POST {id:guid}/complete` no controller | por fazer |
+| Application | `IReopenTaskUseCase`, `ReopenTaskUseCase` e registo (branch `reopen-task`) | por fazer |
+| Api | `POST {id:guid}/reopen` no controller (branch `reopen-task`) | por fazer |
+
+### Fora de âmbito
+
+Concorrência (duas chamadas em simultâneo à mesma tarefa), auditoria de quem concluiu, notificações.
+
+### Decisões
+
+- **`204` sem corpo**, e não `200` com a tarefa atualizada. O cliente que precisar dos dados faz um `GET`.
+  Alternativa rejeitada: devolver a tarefa, que duplicaria o contrato do UC1. A reavaliar se os clientes
+  se queixarem do pedido extra.
+- **Uma ação por `POST`** (`/complete`, `/reopen`), e não um `PUT` ou `PATCH` com `isCompleted`: o domínio
+  expõe operações com regras, e o `IsCompleted` é calculado, por isso não se escreve.
+- **Não idempotente:** repetir devolve `409`, coerente com a entidade, que lança exceção. Alternativa
+  rejeitada: responder `204` à repetição.
+- **Duas branches**, para a segunda ser só a repetição do padrão, feita sem ajuda.
+
+### Ordem de trabalho (`complete`)
+
+1. Escrever os pedidos do `.http` a partir dos critérios (ainda vão falhar, e é esse o ponto).
+2. Contrato `ITaskUpdateOnlyRepository` e a sua implementação.
+3. `ConflictException` e o caso `409` no handler.
+4. `CompleteTaskUseCase`, com a tradução da exceção.
+5. Controller e registos.
+6. Correr os pedidos e confirmar a base de dados.
+
+### Para fechar (`complete`)
+
+- [ ] Critérios 1, 2, 5, 6 e 7 verificados
+- [ ] Critério 4 do UC1 marcado como verificado
+- [ ] Pull request e merge
+
+### Para fechar (`reopen`)
+
+- [ ] Critérios 3, 4, 5, 6 e 7 verificados
+- [ ] Pull request e merge
 
 ---
 
