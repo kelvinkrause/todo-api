@@ -4,7 +4,7 @@ using Todo.Domain.Repositories.Tasks;
 
 namespace Todo.Infrastructure.DataAccess.Repositories
 {
-    internal class TaskRepository : ITaskWriteOnlyRepository, ITaskReadOnlyRepository
+    internal class TaskRepository : ITaskWriteOnlyRepository, ITaskReadOnlyRepository, ITaskUpdateOnlyRepository
     {
         private readonly TodoDbContext _dbContext;
         public TaskRepository(TodoDbContext dbContext) => _dbContext = dbContext;
@@ -14,6 +14,11 @@ namespace Todo.Infrastructure.DataAccess.Repositories
         public async Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
             => await _dbContext.Tasks
             .AsNoTracking()
+            .FirstOrDefaultAsync(task => task.Id.Equals(id), cancellationToken);
+
+        public async Task<TaskItem?> GetByIdWithTrackingAsync(Guid id, CancellationToken cancellationToken = default)
+            => await _dbContext.Tasks
+            .AsTracking()
             .FirstOrDefaultAsync(task => task.Id.Equals(id), cancellationToken);
     }
 }
