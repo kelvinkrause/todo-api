@@ -23,6 +23,10 @@ namespace Todo.Api.ExceptionHandlers
                 StatusCodes.Status404NotFound,
                 notFound.GetErrorMessages().ToList()),
 
+                ConflictException conflict => (
+                StatusCodes.Status409Conflict,
+                conflict.GetErrorMessages().ToList()),
+
                 _ => (
                 StatusCodes.Status500InternalServerError,
                 new List<string> { "An unexpected error occurred." })
