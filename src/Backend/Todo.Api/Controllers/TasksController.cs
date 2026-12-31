@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Todo.Application.UseCase.Tasks.Complete;
 using Todo.Application.UseCase.Tasks.GetById;
 using Todo.Application.UseCase.Tasks.Register;
 using Todo.Communication.Requests;
@@ -36,6 +37,19 @@ namespace Todo.Api.Controllers
             var response = await useCase.Execute(id, cancellationToken);
 
             return Ok(response);
+        }
+
+        [HttpPost("{id:guid}/complete")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> CompleteTask(
+            [FromRoute] Guid id,
+            [FromServices] ICompleteTaskUseCase useCase,
+            CancellationToken cancellationToken)
+        {
+            await useCase.Execute(id, cancellationToken);
+            return NoContent();
         }
     }
 }
