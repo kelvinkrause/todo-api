@@ -2,6 +2,7 @@
 using Todo.Application.UseCase.Tasks.Complete;
 using Todo.Application.UseCase.Tasks.GetById;
 using Todo.Application.UseCase.Tasks.Register;
+using Todo.Application.UseCase.Tasks.Reopen;
 using Todo.Communication.Requests;
 using Todo.Communication.Responses;
 
@@ -46,6 +47,19 @@ namespace Todo.Api.Controllers
         public async Task<IActionResult> CompleteTask(
             [FromRoute] Guid id,
             [FromServices] ICompleteTaskUseCase useCase,
+            CancellationToken cancellationToken)
+        {
+            await useCase.Execute(id, cancellationToken);
+            return NoContent();
+        }
+
+        [HttpPost("{id:guid}/reopen")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> ReopenTask(
+            [FromRoute] Guid id,
+            [FromServices] IReopenTaskUseCase useCase,
             CancellationToken cancellationToken)
         {
             await useCase.Execute(id, cancellationToken);
