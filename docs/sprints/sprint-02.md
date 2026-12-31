@@ -178,14 +178,14 @@ O fluxo do `reopen` é o mesmo, com `task.Reopen()`.
 
 | Camada | Peça | Estado |
 |---|---|---|
-| Domain | `ITaskUpdateOnlyRepository` com `GetByIdAsync` (com tracking) | por fazer |
-| Exceptions | `ConflictException` | por fazer |
-| Infrastructure | `TaskRepository` passa a implementar `ITaskUpdateOnlyRepository` e o registo | por fazer |
-| Api | caso `409` no `ApiExceptionHandler` | por fazer |
-| Application | `ICompleteTaskUseCase`, `CompleteTaskUseCase` e registo | por fazer |
-| Api | `POST {id:guid}/complete` no controller | por fazer |
-| Application | `IReopenTaskUseCase`, `ReopenTaskUseCase` e registo (branch `reopen-task`) | por fazer |
-| Api | `POST {id:guid}/reopen` no controller (branch `reopen-task`) | por fazer |
+| Domain | `ITaskUpdateOnlyRepository` com `GetByIdAsync` (com tracking) | feito |
+| Exceptions | `ConflictException` | feito |
+| Infrastructure | `TaskRepository` passa a implementar `ITaskUpdateOnlyRepository` e o registo | feito |
+| Api | caso `409` no `ApiExceptionHandler` | feito |
+| Application | `ICompleteTaskUseCase`, `CompleteTaskUseCase` e registo | feito |
+| Api | `POST {id:guid}/complete` no controller | feito |
+| Application | `IReopenTaskUseCase`, `ReopenTaskUseCase` e registo (branch `reopen-task`) | feito |
+| Api | `POST {id:guid}/reopen` no controller (branch `reopen-task`) | feito |
 
 ### Fora de âmbito
 
@@ -213,14 +213,14 @@ Concorrência (duas chamadas em simultâneo à mesma tarefa), auditoria de quem 
 
 ### Para fechar (`complete`)
 
-- [ ] Critérios 1, 2, 5, 6 e 7 verificados
-- [ ] Critério 4 do UC1 marcado como verificado
-- [ ] Pull request e merge
+- [X] Critérios 1, 2, 5, 6 e 7 verificados
+- [X] Critério 4 do UC1 marcado como verificado
+- [X] Pull request e merge
 
 ### Para fechar (`reopen`)
 
-- [ ] Critérios 3, 4, 5, 6 e 7 verificados
-- [ ] Pull request e merge
+- [x] Critérios 3, 4, 5, 6 e 7 verificados
+- [x] Pull request e merge
 
 ---
 

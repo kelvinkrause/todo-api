@@ -61,8 +61,8 @@ dotnet test
 |---|---|---|---|
 | POST | `/tasks` | Criar tarefa | feito |
 | GET | `/tasks/{id}` | Obter tarefa | feito |
-| POST | `/tasks/{id}/complete` | Concluir tarefa | em curso |
-| POST | `/tasks/{id}/reopen` | Reabrir tarefa | por fazer |
+| POST | `/tasks/{id}/complete` | Concluir tarefa | feito |
+| POST | `/tasks/{id}/reopen` | Reabrir tarefa | feito |
 | PUT | `/tasks/{id}` | Alterar título e descrição | por fazer |
 | GET | `/tasks` | Listar tarefas (filtro `completed`) | por fazer |
 | DELETE | `/tasks/{id}` | Apagar tarefa | por fazer |
