@@ -49,8 +49,42 @@ Content-Type: application/json
 ### UC1-1: obter a tarefa criada: esperado 200, campos iguais aos do POST
 GET {{host}}/tasks/{{createTask.response.body.$.id}}
 
-### UC1-2: Guid que não existe: esperado 404 com uma mensagem em errors
+### UC1-2: Guid que não existe: esperado 404 com uma mensagem de errors
 GET {{host}}/tasks/{{nonExistingId}}
 
 ### UC1-3: valor que não é Guid: esperado 404 sem corpo
 GET {{host}}/tasks/abc
+
+# =====================================================================
+# POST /tasks/{id}/complete  (UC2)
+# Enviar primeiro o POST "Criar tarefa válida", que fornece o id.
+# =====================================================================
+
+### UC2-1: completar a tarefa criada: esperado 204
+POST {{host}}/tasks/{{createTask.response.body.$.id}}/complete
+
+### UC2-1 (prova): consultar a tarefa: esperado 200, isCompleted true e completedAt preenchido
+GET {{host}}/tasks/{{createTask.response.body.$.id}}
+
+### UC2-2: completar uma tarefa já concluída: esperado 409 com uma mensagem de errors
+POST {{host}}/tasks/{{createTask.response.body.$.id}}/complete
+
+### UC2-2 (prova): consultar a tarefa: esperado 200, isCompleted true e completedAt preenchido
+GET {{host}}/tasks/{{createTask.response.body.$.id}}
+
+
+### OBS: UC2-3 e UC2-4 - Só funcionam na branch "reopen-task"
+### UC2-3: reabrir uma tarefa concluída: esperado 204
+POST {{host}}/tasks/{{createTask.response.body.$.id}}/reopen
+
+### UC2-3 (prova): consultar a tarefa: esperado 200, isCompleted false e completedAt null
+GET {{host}}/tasks/{{createTask.response.body.$.id}}
+
+### UC2-4: reabrir uma tarefa pendente: esperado 409
+POST {{host}}/tasks/{{createTask.response.body.$.id}}/reopen
+
+### UC2-5: Guid válido, mas que não existe: esperado 404 com uma mensagem de errors
+POST {{host}}/tasks/{{nonExistingId}}/complete
+
+### UC2-6: Valor que não é Guid: esperado 404 sem corpo
+POST {{host}}/tasks/abc/complete
