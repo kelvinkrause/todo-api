@@ -15,8 +15,8 @@ API REST de tarefas em .NET 10, construída por etapas como projeto de estudo
 
 | Projeto | Responsabilidade |
 |---|---|
-| `Todo.Domain` | Entidade `TaskItem` e regras de negócio (não depende de nada) |
-| `Todo.Application` | Casos de uso, validadores e contratos dos repositórios |
+| `Todo.Domain` | Entidade `TaskItem`, regras de negócio e contratos dos repositórios (não depende de nada) |
+| `Todo.Application` | Casos de uso e validadores |
 | `Todo.Infrastructure` | EF Core, repositórios, UnitOfWork e migrações |
 | `Todo.Api` | Controllers, exception handler e arranque |
 | `Todo.Communication` | DTOs de pedido e de resposta |
@@ -69,7 +69,9 @@ dotnet test
 
 ## Documentação
 
-- [Decisões e convenções](docs/decisions.md)
+- [Decisões de arquitetura](docs/decisions.md)
 - [Backlog](docs/backlog.md)
 - [Sprint 1](docs/sprints/sprint-01.md) (fechada)
 - [Sprint 2](docs/sprints/sprint-02.md) (em curso)
+
+Cada sprint tem um índice (`docs/sprints/sprint-NN.md`) e uma pasta com a especificação de cada caso de uso.

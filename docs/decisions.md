@@ -15,13 +15,14 @@ que substitui a anterior, e a antiga fica marcada como *substituída*.
 | D07 | Estado derivado em vez de estado duplicado | aceite |
 | D08 | Mapeamento manual por agora | aceite, a reavaliar |
 | D09 | Segredos fora do repositório | aceite |
+| D10 | Testes de unidade por caso de uso, com falsos escritos à mão | aceite |
 
 ---
 
 ## D01 — Camadas com dependências apontadas para o domínio
 
 **Decisão.** `Todo.Domain` não referencia nenhum projeto e contém as entidades, as regras e os
-contratos de persistência (`ITaskWriteOnlyRepository`, `ITaskReadOnlyRepository`, `IUnitOfWork`).
+contratos de persistência (`ITaskWriteOnlyRepository`, `ITaskReadOnlyRepository`, `ITaskUpdateOnlyRepository`, `IUnitOfWork`).
 `Todo.Application` depende do Domain. `Todo.Infrastructure` e `Todo.Api` dependem da Application.
 
 **Porquê.** As regras de negócio ficam testáveis sem base de dados nem HTTP, e a tecnologia de
@@ -66,11 +67,13 @@ migração já aplicada nunca se edita: cria-se uma versão nova.
 |---|---|---|
 | `ITaskWriteOnlyRepository` | adicionar e remover | n/a |
 | `ITaskReadOnlyRepository` | consultas | `AsNoTracking()` |
-| `ITaskUpdateOnlyRepository` | carregar para alterar | com tracking |
+| `ITaskUpdateOnlyRepository` | carregar para alterar (`GetByIdWithTrackingAsync`) | com tracking |
 | `IUnitOfWork` | `CommitAsync` | n/a |
 
 **Porquê.** Leitura e escrita têm necessidades diferentes, e o nome do contrato diz como a entidade
-é carregada. O `CommitAsync` explícito permite agrupar várias alterações numa só transação.
+é carregada. O `CommitAsync` explícito permite agrupar várias alterações numa só transação. Os métodos
+de carregamento têm nomes diferentes (`GetByIdAsync` e `GetByIdWithTrackingAsync`) para que um só método
+não sirva os dois contratos sem ninguém reparar.
 
 **Alternativas consideradas.** Um `ITaskRepository` único: menos ficheiros, mas esconde se a entidade
 foi carregada com tracking.
@@ -104,6 +107,10 @@ handler, é um bug (um caminho que não passou pelo validador), por isso o handl
 não `400`. Para não duplicar números, os limites de tamanho vivem na entidade como constantes (por
 exemplo, `TaskItem.TitleMaxLength`) e o validador lê-os de lá. **A implementar** (ver backlog): hoje
 o limite da `Description` contradiz-se entre o validador e a coluna.
+
+O mesmo custo aparece nos casos de uso que verificam o estado antes de chamar a entidade (por exemplo,
+`if (task.IsCompleted)` antes de `task.Complete()`): a regra existe no caso de uso e na entidade. Se a
+entidade mudar, o `if` não acompanha, e o cliente passa a ver `500` em vez de `409`.
 
 ## D05 — Erros como exceções do projeto, traduzidas num único handler
 
@@ -140,7 +147,7 @@ Só o `500` é registado como erro: um `400` ou um `404` são falhas do pedido, 
 
 **Consequências.** Lançar exceções para fluxos previstos tem custo, irrelevante a esta escala. A
 `InvalidOperationException` do .NET **não** é mapeada globalmente para `409`, porque esconderia bugs
-reais: o caso de uso traduz a exceção do domínio para `ConflictException`.
+reais: quem conhece o significado de uma exceção (o caso de uso) traduz-a para uma exceção do projeto.
 
 ## D06 — Identidade e tempo gerados na entidade
 
@@ -180,16 +187,35 @@ para o servidor não se reescreve; se uma credencial vazar, troca-se a credencia
 
 **Porquê.** Um histórico de Git guarda tudo para sempre: apagar uma palavra-passe num commit seguinte não a remove dos anteriores.
 
+## D10 — Testes de unidade por caso de uso, com falsos escritos à mão
+
+**Decisão.** Cada caso de uso tem testes de unidade, escritos logo a seguir à sua implementação, com
+repositório e `IUnitOfWork` falsos. Os validadores têm testes próprios. Os pedidos do `.http` continuam
+a provar a API inteira (rotas, handler, base de dados); os testes de integração ficam para mais tarde.
+
+**Porquê.** Os testes de unidade provam a lógica do caso de uso em milissegundos e sem base de dados; o
+`.http` prova o que os falsos não conseguem (o tracking do EF, as rotas, o handler). Cada um apanha
+erros que o outro não apanha.
+
+**Alternativas consideradas.**
+
+- Biblioteca de mocks (por exemplo, NSubstitute): menos código repetido, mas esconde o que é um falso.
+  A reavaliar quando a repetição pesar (e confirmar a licença antes de adotar).
+- Só testes de integração: mais fiáveis, mas mais lentos e mais difíceis de isolar quando falham.
+
+**Consequências.** Os falsos têm de ser mantidos quando um contrato muda. A entidade **não** se substitui
+nos testes: usa-se um `TaskItem` verdadeiro, para que as suas regras também fiquem testadas.
+
 ---
 
 ## Convenções
 
-- **Nomes:** não usar `Task` nem `Exception` como nome de classe, pasta ou namespace (colidem com tipos do .NET). Usar `TaskItem`, `Tasks`, `Exceptions`.
 - **Rotas:** `{id:guid}`. Um id que não é Guid dá `404` pelo roteamento, antes de chegar ao caso de uso.
 - **Commits:** Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `chore`, `test`). Um assunto por commit, e cada commit compila. Antes de cada um, `git diff --staged --stat`.
 - **Branches:** uma por entrega, integrada por pull request com *Create a merge commit*.
+- **Documentação:** cada sprint tem um índice (`docs/sprints/sprint-NN.md`) e uma pasta com um ficheiro por caso de uso (`sprint-NN/ucN-nome.md`). Os casos de uso numeram-se dentro de cada sprint.
 
-## Definição de "pronto" para um endpoint
+## Definição de "pronto" para um caso de uso
 
 - [ ] Interface do caso de uso e DTOs em `Todo.Communication`
 - [ ] Implementação do caso de uso e registo no `AddApplication`
@@ -197,7 +223,11 @@ para o servidor não se reescreve; se uma credencial vazar, troca-se a credencia
 - [ ] Controller com `ProducesResponseType` certo e `CancellationToken`
 - [ ] Pedidos no `Todo.Api.http` para o sucesso e para cada erro
 - [ ] Resultado confirmado na tabela `Tasks`
+- [ ] Testes de unidade do caso de uso (repositório e `IUnitOfWork` falsos)
+- [ ] Testes do validador, se o caso de uso tiver um
+- [ ] Testes do domínio, se a entidade mudou
 - [ ] `dotnet build` e `dotnet test` verdes, `git status` limpo
+- [ ] Ficheiro do caso de uso atualizado (critérios, decisões e lições) e índice da sprint atualizado
 - [ ] Pull request para a `develop`
 
 ## Como acrescentar uma decisão
