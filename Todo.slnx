@@ -8,6 +8,16 @@
     <File Path="docs/sprints/sprint-01.md" />
     <File Path="docs/sprints/sprint-02.md" />
   </Folder>
+  <Folder Name="/docs/sprints/sprint-01/">
+    <File Path="docs/sprints/sprint-01/uc1-register-task.md" />
+  </Folder>
+  <Folder Name="/docs/sprints/sprint-02/">
+    <File Path="docs/sprints/sprint-02/uc1-get-task-by-id.md" />
+    <File Path="docs/sprints/sprint-02/uc2-complete-reopen.md" />
+    <File Path="docs/sprints/sprint-02/uc3-update-task.md" />
+    <File Path="docs/sprints/sprint-02/uc4-list-tasks.md" />
+    <File Path="docs/sprints/sprint-02/uc5-delete-task.md" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/Backend/">
     <Project Path="src/Backend/Todo.Api/Todo.Api.csproj" Id="9eb6dc72-3ac7-428d-beab-5f7b28fc37a8" />
